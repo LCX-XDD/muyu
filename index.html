@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>静心敲木鱼</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f0f4f9 0%, #e0e7f3 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+
+    .title {
+      font-size: clamp(22px, 5vw, 30px);
+      color: #2c3e50;
+      font-weight: 500;
+      opacity: 0.9;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+
+    .merit-box {
+      background: rgba(255, 255, 255, 0.9);
+      padding: clamp(12px, 3vw, 18px) clamp(30px, 6vw, 45px);
+      border-radius: 50px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .merit-count {
+      font-size: clamp(26px, 6vw, 36px);
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .merit-label {
+      font-size: clamp(14px, 3vw, 18px);
+      color: #7f8c8d;
+    }
+
+    .wooden-fish {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+      user-select: none;
+      -webkit-user-select: none;
+      object-fit: contain;
+    }
+
+    .fish-hit {
+      transform: scale(0.92);
+    }
+
+    .float-text {
+      position: fixed;
+      font-size: clamp(20px, 5vw, 26px);
+      color: #667eea;
+      font-weight: bold;
+      pointer-events: none;
+      animation: floatUp 1s forwards;
+      opacity: 0;
+      z-index: 999;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-60px); opacity: 0; }
+    }
+
+    .reset-btn {
+      padding: clamp(8px, 2vw, 12px) clamp(20px, 5vw, 30px);
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 30px;
+      color: #7f8c8d;
+      font-size: clamp(13px, 3vw, 15px);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .reset-btn:hover {
+      background: #667eea;
+      color: #fff;
+      border-color: #667eea;
+    }
+
+    .tip {
+      font-size: clamp(12px, 2.5vw, 14px);
+      color: #999;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="title">静心敲木鱼 · 功德无量</div>
+
+  <div class="merit-box">
+    <span class="merit-label">功德值：</span>
+    <span class="merit-count" id="merit">0</span>
+
+  </div>
+
+  <!-- 你自己P的木鱼图片 -->
+  <img 
+    src="data:image/png;base64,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"
+    alt="敲木鱼"
+    class="wooden-fish"
+    id="fish"
+  >
+
+  <div class="tip">点击木鱼 敲击</div>
+  <button class="reset-btn" id="reset">重置功德</button>
+
+  <audio id="tapSound" preload="auto">
+    <source src="https://assets.mixkit.co/sfx/preview/mixkit-wooden-hit-208.mp3" type="audio/mpeg">
+  
+
+  <script>
+    const fish = document.getElementById('fish');
+    const meritEl = document.getElementById('merit');
+    const resetBtn = document.getElementById('reset');
+    const tapSound = document.getElementById('tapSound');
+    
+    let merit = localStorage.getItem('merit') ? parseInt(localStorage.getItem('merit')) : 0;
+    meritEl.textContent = merit;
+
+    // 统一处理弹出+1
+    function showPlusOne(x, y) {
+      const float = document.createElement('div');
+      float.className = 'float-text';
+      float.textContent = '+1';
+      // 让文字中心对准点击点
+      float.style.left = (x - 15) + 'px';
+      float.style.top = (y - 15) + 'px';
+      document.body.appendChild(float);
+      setTimeout(() => float.remove(), 1000);
+    }
+
+    function hitFish(e) {
+      // 音效
+      tapSound.currentTime = 0;
+      tapSound.play().catch(() => {});
+
+      // 木鱼缩放动画
+      fish.classList.add('fish-hit');
+      setTimeout(() => fish.classList.remove('fish-hit'), 150);
+
+      // 功德+1
+      merit++;
+      meritEl.textContent = merit;
+      localStorage.setItem('merit', merit);
+
+      // 取坐标：优先触摸，否则鼠标
+      let x, y;
+      if (e.type === 'touchstart') {
+        x = e.touches[0].clientX;
+        y = e.touches[0].clientY;
+      } else {
+        x = e.clientX;
+        y = e.clientY;
+      }
+      showPlusOne(x, y);
+    }
+
+    // 鼠标点击
+    fish.addEventListener('click', hitFish);
+    // 手指触摸
+    fish.addEventListener('touchstart', hitFish);
+
+    // 空格键敲击（居中弹出）
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        hitFish({
+          type: 'keyboard',
+          clientX: window.innerWidth / 2,
+          clientY: window.innerHeight / 2
+        });
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (confirm('确定要重置功德吗？')) {
+        merit = 0;
+        meritEl.textContent = 0;
+        localStorage.setItem('merit', 0);
+      }
+    });
+  </script>
+</body>
+</html>
